@@ -243,6 +243,136 @@ In professional IT environments, departmental directories are commonly used to o
 
 I intentionally left the default ownership and permissions unchanged during this step to establish a baseline before implementing group-based access control in the following steps.
 
+
+### *Step 3 - Configure File and Directory Ownership*
+
+![Default File and Directory Ownership](img/Default_File_and_Directory_Ownership.png)
+
+![Changing Department Directory Ownership](img/Changing_Department_Directory_Ownership.png)
+
+![Final Department Ownership Verification](img/Final_Department_Ownership_Verification.png)
+
+After creating the departmental directories and their sample files, I began configuring file and directory ownership. The goal of this step was to assign group ownership to the appropriate department while retaining `root` as the user owner.
+
+First, I ran the following commands to examine the existing ownership and permissions of both departmental directories:
+
+```bash
+ls -ld /srv/accounting
+ls -ld /srv/itsupport
+```
+
+- **`ls -ld`** – Displays detailed information about a directory itself, including its permissions, user ownership, and group ownership.
+
+I then examined the ownership and permissions of the files inside each directory:
+
+```bash
+ls -l /srv/accounting
+ls -l /srv/itsupport
+```
+
+- **`ls -l`** – Displays detailed information about the contents of a directory, including file permissions, ownership, group ownership, file sizes, and modification dates.
+
+The results confirmed that both departmental directories and their sample files were owned by the `root` user and the `root` group. Both directories had permissions of `755` (`drwxr-xr-x`), while both files had permissions of `644` (`-rw-r--r--`).
+
+Next, I changed the ownership of the Accounting directory using the following command:
+
+```bash
+sudo chown root:accounting /srv/accounting
+```
+
+- **`chown`** – Changes the user ownership, group ownership, or both for a file or directory.
+- **`root:accounting`** – Specifies `root` as the user owner and `accounting` as the group owner.
+- **`/srv/accounting`** – Specifies the directory whose ownership is being modified.
+
+I then verified the ownership change using the following command:
+
+```bash
+ls -ld /srv/accounting
+```
+
+The results confirmed that the group ownership of the Accounting directory had successfully changed from `root` to `accounting`, while the user owner remained `root`.
+
+For the IT Support directory, I used a different command to modify its group ownership:
+
+```bash
+sudo chgrp itsupport /srv/itsupport
+```
+
+- **`chgrp`** – Changes the group ownership of a file or directory without modifying its user ownership.
+- **`itsupport`** – Specifies the new group owner.
+- **`/srv/itsupport`** – Specifies the directory whose group ownership is being modified.
+
+I then verified the change using the following command:
+
+```bash
+ls -ld /srv/itsupport
+```
+
+The results confirmed that the IT Support directory was now owned by the `root` user and the `itsupport` group.
+
+This introduced me to the difference between the `chown` and `chgrp` commands:
+
+| Command | Change User Ownership | Change Group Ownership |
+| --- | --- | --- |
+| `chown` | Yes | Yes |
+| `chgrp` | No | Yes |
+
+Although both commands can modify group ownership, `chgrp` is useful when only the group owner needs to be changed.
+
+After modifying the ownership of both directories, I examined the ownership of their existing files again:
+
+```bash
+ls -l /srv/accounting
+ls -l /srv/itsupport
+```
+
+The results showed that `financial_report.txt` and `support_tickets.txt` were still owned by the `root` user and the `root` group, even though their parent directories had been assigned to their respective department groups.
+
+This demonstrated that changing the ownership of a directory does not automatically change the ownership of its existing files and subdirectories.
+
+To apply the appropriate ownership to both directories and their contents, I ran the following commands:
+
+```bash
+sudo chown -R root:accounting /srv/accounting
+sudo chgrp -R itsupport /srv/itsupport
+```
+
+- **`-R`** – Stands for recursive, which applies the ownership changes to the specified directory and all files and subdirectories contained within it.
+- **`chown -R`** – Recursively modifies user ownership, group ownership, or both throughout a directory structure.
+- **`chgrp -R`** – Recursively modifies group ownership throughout a directory structure without changing user ownership.
+
+Although each departmental directory currently contained only one file, recursive ownership management is useful when administering directories containing large numbers of files and subdirectories.
+
+However, recursive commands should be used carefully because they can modify the ownership of numerous resources in a single operation.
+
+Finally, I ran the following commands to verify the ownership and permissions of both departmental directories and their contents:
+
+```bash
+ls -ld /srv/accounting
+ls -ld /srv/itsupport
+ls -l /srv/accounting
+ls -l /srv/itsupport
+```
+
+The results confirmed the following configuration:
+
+| Resource | User Owner | Group Owner | Permissions |
+| --- | --- | --- | --- |
+| `/srv/accounting` | root | accounting | 755 |
+| `financial_report.txt` | root | accounting | 644 |
+| `/srv/itsupport` | root | itsupport | 755 |
+| `support_tickets.txt` | root | itsupport | 644 |
+
+Both departmental directories and their sample files were successfully assigned to their respective department groups while retaining `root` as the user owner.
+
+The existing file and directory permissions remained unchanged throughout this step. Although the resources were now associated with their appropriate department groups, users outside those groups could still read the files because the default permissions allowed access to other users.
+
+This step helped me understand the difference between user ownership, group ownership, and file permissions. It also demonstrated how recursive ownership changes can simplify the administration of shared resources.
+
+In professional IT environments, assigning group ownership to departmental resources allows administrators to manage access based on employee group memberships rather than configuring ownership individually for each employee.
+
+I intentionally left the existing permissions unchanged during this step, as the next step would focus on configuring and testing group-based access restrictions using the `chmod` command.
+
 ## **Challenges**
 
 ## **What I Learned**
