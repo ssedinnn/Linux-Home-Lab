@@ -373,6 +373,333 @@ In professional IT environments, assigning group ownership to departmental resou
 
 I intentionally left the existing permissions unchanged during this step, as the next step would focus on configuring and testing group-based access restrictions using the `chmod` command.
 
+
+### *Step 4 - Configure and Test Group-Based Permissions*
+
+![Testing Default Department Access](img/Testing_Default_Department_Access.png)
+
+![Configuring Department Permissions](img/Configuring_Department_Permissions.png)
+
+![Authorized Accounting Access](img/Authorized_Accounting_Access.png)
+
+![Unauthorized Accounting Access](img/Unauthorized_Accounting_Access.png)
+
+![Authorized IT Support Access](img/Authorized_IT_Support_Access.png)
+
+![Unauthorized IT Support Access](img/Unauthorized_IT_Support_Access.png)
+
+![Second Accounting Employee Verification](img/Second_Accounting_Employee_Verification.png)
+
+![Second IT Support Employee Verification](img/Second_IT_Support_Employee_Verification.png)
+
+After assigning the appropriate group ownership to both departmental directories and their contents, I began configuring group-based permissions. The goal of this step was to allow employees to access and modify resources within their own departments while preventing unauthorized access to resources belonging to other departments.
+
+Before modifying the existing permissions, I wanted to determine whether an employee could currently access resources belonging to both departments.
+
+I switched to the `accounting01` user account and ran the following commands:
+
+```bash
+su - accounting01
+whoami
+groups
+```
+
+- **`su -`** – Switches to another user account and starts a login shell using that user's environment.
+- **`whoami`** – Displays the username of the currently active user account.
+- **`groups`** – Displays the primary and supplementary groups that the current user belongs to.
+
+The results confirmed that I was operating as `accounting01` and that the account belonged to the `accounting` group.
+
+Next, I attempted to read the sample files belonging to both departments:
+
+```bash
+cat /srv/accounting/financial_report.txt
+cat /srv/itsupport/support_tickets.txt
+```
+
+- **`cat`** – Displays the contents of a file directly in the terminal.
+
+During my initial attempt to read the Accounting report, I entered the filename incorrectly and received a `No such file or directory` error. After correcting the filename, I successfully accessed the report.
+
+The results confirmed that `accounting01` could read both departmental files, despite not belonging to the `itsupport` group.
+
+This occurred because both directories had permissions of `755`, while both files had permissions of `644`. These permissions allowed users outside the owning groups to navigate the directories and read their contents.
+
+This demonstrated that assigning group ownership alone does not prevent unauthorized access.
+
+I then returned to my administrator account using the following command:
+
+```bash
+exit
+```
+
+Next, I configured the permissions of both departmental directories using the following commands:
+
+```bash
+sudo chmod 770 /srv/accounting
+sudo chmod 770 /srv/itsupport
+```
+
+- **`chmod`** – Modifies the permissions of a file or directory.
+- **`770`** – Grants read, write, and execute permissions to the user owner and owning group while removing all permissions from other users.
+
+The numeric permission values are calculated using the following values:
+
+| Permission | Symbol | Numeric Value |
+| --- | --- | --- |
+| Read | r | 4 |
+| Write | w | 2 |
+| Execute | x | 1 |
+| No Permissions | - | 0 |
+
+The `770` permission is represented symbolically as:
+
+```text
+drwxrwx---
+```
+
+- **`d`** – Indicates that the resource is a directory.
+- **`rwx`** – The user owner has read, write, and execute permissions.
+- **`rwx`** – Members of the owning group have read, write, and execute permissions.
+- **`---`** – All other users have no permissions.
+
+For directories, read permissions allow users to list directory entries, write permissions allow users to modify directory entries when combined with execute permissions, and execute permissions allow users to navigate and access resources within the directory.
+
+I then verified the directory permissions using the following commands:
+
+```bash
+ls -ld /srv/accounting
+ls -ld /srv/itsupport
+```
+
+The results confirmed that both departmental directories had successfully been configured with `770` permissions.
+
+Next, I modified the permissions of the existing departmental files:
+
+```bash
+sudo chmod 660 /srv/accounting/financial_report.txt
+sudo chmod 660 /srv/itsupport/support_tickets.txt
+```
+
+- **`660`** – Grants read and write permissions to the user owner and owning group while removing all permissions from other users.
+
+The `660` permission is represented symbolically as:
+
+```text
+-rw-rw----
+```
+
+- **`-`** – Indicates that the resource is a regular file.
+- **`rw-`** – The user owner has read and write permissions.
+- **`rw-`** – Members of the owning group have read and write permissions.
+- **`---`** – All other users have no permissions.
+
+Execute permissions were not necessary because both resources were regular text files rather than executable programs or scripts.
+
+I then verified the file permissions using the following commands:
+
+```bash
+sudo ls -l /srv/accounting
+sudo ls -l /srv/itsupport
+```
+
+I used `sudo` because the newly configured directory permissions restricted access to the user owner and members of the respective department groups.
+
+The results confirmed the following configuration:
+
+| Resource | User Owner | Group Owner | Permissions |
+| --- | --- | --- | --- |
+| `/srv/accounting` | root | accounting | 770 |
+| `financial_report.txt` | root | accounting | 660 |
+| `/srv/itsupport` | root | itsupport | 770 |
+| `support_tickets.txt` | root | itsupport | 660 |
+
+After configuring the permissions, I began testing authorized access using the `accounting01` employee account.
+
+```bash
+su - accounting01
+whoami
+groups
+```
+
+I then navigated to the Accounting directory and examined its contents:
+
+```bash
+cd /srv/accounting
+ls -l
+```
+
+The results confirmed that `accounting01` could successfully navigate to the directory and list its contents.
+
+Next, I tested whether the employee could read and modify the existing financial report:
+
+```bash
+cat financial_report.txt
+echo "Report reviewed by accounting01" >> financial_report.txt
+cat financial_report.txt
+```
+
+- **`echo`** – Outputs the specified text.
+- **`>>`** – Appends output to an existing file without overwriting its original contents.
+- **`cat`** – Displays the contents of the file, allowing me to verify that the changes were successfully applied.
+
+The results displayed the following content:
+
+```text
+Confidential Accounting Department Report
+Report reviewed by accounting01
+```
+
+This confirmed that the Accounting employee had both read and write access to the financial report.
+
+I then tested whether the employee could create a new file within the departmental directory:
+
+```bash
+touch accounting_notes.txt
+ls -l
+```
+
+- **`touch`** – Creates an empty file if the specified file does not already exist.
+
+The results confirmed that `accounting01` successfully created the `accounting_notes.txt` file.
+
+After verifying authorized access, I attempted to access resources belonging to the IT Support department while still operating as `accounting01`:
+
+```bash
+cd /srv/itsupport
+ls -l /srv/itsupport
+cat /srv/itsupport/support_tickets.txt
+touch /srv/itsupport/unauthorized_file.txt
+```
+
+These commands tested whether the Accounting employee could navigate to the IT Support directory, list its contents, read its existing files, or create new files.
+
+All four commands returned a `Permission denied` error.
+
+This confirmed that the configured permissions successfully prevented the Accounting employee from accessing resources belonging to the IT Support department.
+
+I then returned to my administrator account:
+
+```bash
+exit
+```
+
+Next, I repeated the authorized access tests using the `itsupport01` employee account:
+
+```bash
+su - itsupport01
+whoami
+groups
+```
+
+I navigated to the IT Support directory and examined its contents:
+
+```bash
+cd /srv/itsupport
+ls -l
+```
+
+I then tested whether the employee could read and modify the existing support ticket records:
+
+```bash
+cat support_tickets.txt
+echo "Tickets reviewed by itsupport01" >> support_tickets.txt
+cat support_tickets.txt
+```
+
+The results displayed the following content:
+
+```text
+Internal IT Support Tickets Records
+Tickets reviewed by itsupport01
+```
+
+This confirmed that the IT Support employee had successfully read and modified the departmental file.
+
+I then tested whether the employee could create a new file:
+
+```bash
+touch support_notes.txt
+ls -l
+```
+
+The results confirmed that `itsupport01` successfully created the `support_notes.txt` file.
+
+After verifying authorized access, I attempted to access resources belonging to the Accounting department while still operating as `itsupport01`:
+
+```bash
+cd /srv/accounting
+ls -l /srv/accounting
+cat /srv/accounting/financial_report.txt
+touch /srv/accounting/unauthorized_file.txt
+```
+
+All four commands returned a `Permission denied` error, confirming that the IT Support employee could not navigate to the Accounting directory, list its contents, read its files, or create new files.
+
+I then returned to my administrator account:
+
+```bash
+exit
+```
+
+Although the initial tests were successful, I wanted to verify that the configured permissions applied to multiple members of each department group rather than only the first employee account.
+
+I switched to the second Accounting employee and performed the following tests:
+
+```bash
+su - accounting02
+whoami
+groups
+cat /srv/accounting/financial_report.txt
+cat /srv/itsupport/support_tickets.txt
+exit
+```
+
+The results confirmed that `accounting02` could successfully read the financial report, including the additional content written by `accounting01`. However, attempting to read the IT Support ticket records returned a `Permission denied` error.
+
+I then repeated the same verification using the second IT Support employee:
+
+```bash
+su - itsupport02
+whoami
+groups
+cat /srv/itsupport/support_tickets.txt
+cat /srv/accounting/financial_report.txt
+exit
+```
+
+The results confirmed that `itsupport02` could successfully read the support ticket records, including the additional content written by `itsupport01`. However, attempting to read the Accounting report returned a `Permission denied` error.
+
+The final read-access verification results were as follows:
+
+| Employee Account | Accounting Report | IT Support Records |
+| --- | --- | --- |
+| accounting01 | Allowed | Denied |
+| accounting02 | Allowed | Denied |
+| itsupport01 | Denied | Allowed |
+| itsupport02 | Denied | Allowed |
+
+These results confirmed that access to the original departmental files was determined by group membership rather than permissions assigned individually to each employee.
+
+During the authorized access tests, I also noticed that the newly created files did not automatically inherit the group ownership of their parent directories.
+
+The newly created files had the following ownership and permissions:
+
+| File | User Owner | Group Owner | Permissions |
+| --- | --- | --- | --- |
+| accounting_notes.txt | accounting01 | accounting01 | 664 |
+| support_notes.txt | itsupport01 | itsupport01 | 664 |
+
+Both files inherited the primary group of the employee who created them rather than the department group associated with their parent directory.
+
+Although the departmental directory permissions continued to prevent unauthorized users from accessing these files through their current paths, the new files did not automatically provide write access to other employees within the same department.
+
+This identified a potential issue when configuring collaborative departmental directories. I intentionally left the ownership and permissions of these newly created files unchanged so that I could address group inheritance and default file permissions in the following steps.
+
+This step helped me understand how Linux evaluates file and directory permissions based on user ownership, group ownership, and permissions assigned to other users. It also demonstrated the importance of testing both authorized and unauthorized access after implementing security changes.
+
+In professional IT environments, group-based access control allows administrators to manage access to shared resources efficiently while enforcing the principle of least privilege. By assigning permissions to department groups, administrators can simplify employee onboarding, offboarding, and access management without configuring permissions individually for every employee.
+
 ## **Challenges**
 
 ## **What I Learned**
