@@ -700,6 +700,145 @@ This step helped me understand how Linux evaluates file and directory permission
 
 In professional IT environments, group-based access control allows administrators to manage access to shared resources efficiently while enforcing the principle of least privilege. By assigning permissions to department groups, administrators can simplify employee onboarding, offboarding, and access management without configuring permissions individually for every employee.
 
+### *Step 5 - Configuring SetGID for Group Inheritance*
+
+![Configuring SetGID Permissions](img/Configuring_SetGID_Permissions.png)
+
+![Testing Accounting Group Inheritance](img/Testing_Accounting_Group_Inheritance.png)
+
+![Testing Accounting Employee Collaboration](img/Testing_Accounting_Employee_Collaboration.png)
+
+![Testing IT Support Group Inheritance](img/Testing_IT_Support_Group_Inheritance.png)
+
+![Testing IT Support Employee Collaboration](img/Testing_IT_Support_Employee_Collaboration.png)
+
+![Correcting Existing File Group Ownership](img/Correcting_Existing_File_Group_Ownership.png)
+
+I began by examining the ownership of the files created in the Accounting and IT Support directories during the previous step. Although employees could successfully create files within their respective departmental directories, newly created files were assigned to their primary groups rather than their department groups.
+
+First, I ran the following commands to examine the existing file ownership:
+
+```bash
+sudo ls -l /srv/accounting
+sudo ls -l /srv/itsupport
+```
+
+The output showed that `accounting_notes.txt` belonged to the `accounting01` group, while `support_notes.txt` belonged to the `itsupport01` group. This could create problems when employees within the same department need to collaborate on shared files.
+
+To address this, I enabled the SetGID special permission on both departmental directories:
+
+```bash
+sudo chmod g+s /srv/accounting
+sudo chmod g+s /srv/itsupport
+```
+
+- **`chmod g+s`** – Enables the Set Group ID (SetGID) special permission. When applied to a directory, newly created files and subdirectories automatically inherit the group ownership of their parent directory instead of the primary group of the user who created them.
+
+I then verified that SetGID was successfully applied:
+
+```bash
+ls -ld /srv/accounting
+ls -ld /srv/itsupport
+```
+
+Both directories displayed the permissions `drwxrws---`, which confirmed that SetGID was enabled. The `s` in the group execute permission position indicates that SetGID is active and group execute permission is enabled.
+
+The numeric equivalent of these permissions is `2770`, where the leading `2` represents SetGID.
+
+Next, I switched to the `accounting01` user account to test whether newly created files and directories would inherit the correct group ownership:
+
+```bash
+su - accounting01
+whoami
+groups
+cd /srv/accounting
+touch accounting_shared.txt
+mkdir monthly_reports
+ls -l
+```
+
+The output confirmed that both `accounting_shared.txt` and `monthly_reports` automatically inherited the `accounting` group. The newly created `monthly_reports` directory also inherited the SetGID permission from its parent directory.
+
+Unlike the previously created `accounting_notes.txt` file, the new resources were assigned to the departmental group without requiring manual changes to their ownership.
+
+I then added sample content to the shared file:
+
+```bash
+echo "Shared Accounting Department Records" > accounting_shared.txt
+cat accounting_shared.txt
+exit
+```
+
+To verify that another employee within the Accounting department could collaborate on the same file, I switched to the `accounting02` user account:
+
+```bash
+su - accounting02
+whoami
+groups
+cd /srv/accounting
+cat accounting_shared.txt
+echo "Records Reviewed by Accounting02" >> accounting_shared.txt
+cat accounting_shared.txt
+ls -l
+exit
+```
+
+The `accounting02` account successfully read and modified the file created by `accounting01`. This was possible because both users belonged to the `accounting` group, and the file had group read and write permissions.
+
+I then repeated the same process for the IT Support department by switching to the `itsupport01` user account:
+
+```bash
+su - itsupport01
+whoami
+groups
+cd /srv/itsupport
+touch support_shared.txt
+mkdir resolved_tickets
+ls -l
+echo "Shared IT Support Department Records" > support_shared.txt
+cat support_shared.txt
+exit
+```
+
+The output confirmed that both `support_shared.txt` and `resolved_tickets` automatically inherited the `itsupport` group. The `resolved_tickets` directory also inherited the SetGID permission.
+
+Next, I switched to the `itsupport02` user account to verify that another IT Support employee could access and modify the shared file:
+
+```bash
+su - itsupport02
+whoami
+groups
+cd /srv/itsupport
+cat support_shared.txt
+echo "Records reviewed by itsupport02" >> support_shared.txt
+cat support_shared.txt
+ls -l
+exit
+```
+
+The `itsupport02` account successfully read and appended additional content to the file created by `itsupport01`, confirming that group-based collaboration was working correctly within the IT Support department.
+
+Finally, I returned to my administrator account and corrected the group ownership of the notes files created during the previous step. Since SetGID only affects newly created resources, it does not automatically change the ownership of existing files.
+
+```bash
+sudo chgrp accounting /srv/accounting/accounting_notes.txt
+sudo chgrp itsupport /srv/itsupport/support_notes.txt
+```
+
+I then verified the final directory permissions and file ownership:
+
+```bash
+ls -ld /srv/accounting
+ls -ld /srv/itsupport
+sudo ls -l /srv/accounting
+sudo ls -l /srv/itsupport
+```
+
+The output confirmed that both departmental directories retained their SetGID permissions and that all existing files and subdirectories belonged to their respective departmental groups.
+
+This step helped me understand how SetGID simplifies group ownership management in shared Linux environments. Instead of manually assigning group ownership every time an employee creates a file or directory, SetGID automatically assigns the appropriate departmental group. Combined with appropriate file permissions, this allows employees within the same department to collaborate on shared resources while maintaining departmental access restrictions.
+
+I also learned that SetGID controls group ownership inheritance rather than default read, write, and execute permissions. These permissions must still be managed separately.
 ## **Challenges**
 
 ## **What I Learned**
