@@ -1015,7 +1015,10 @@ The `-x` option removes a specified ACL entry from a file or directory.
 I use `getfacl` to verify that the individual user entries have been removed. Finally, I switch back to the `itsupport01` account and attempt to read the financial report once more. The user receives a **Permission denied** message, confirming that the temporary access has been successfully revoked.
 
 This demonstrates how ACLs provide more granular access control than standard Linux permissions, allowing administrators to grant and revoke individual user permissions without modifying existing group memberships. It also demonstrates the importance of reviewing existing file permissions when granting directory traversal access.
+
 ## **Challenges**
+
+- During ACL testing, I discovered that granting directory traversal permissions to `itsupport01` also allowed the user to read `accounting_shared.txt` due to its existing `664` permissions. This highlighted the importance of reviewing existing file permissions when configuring ACLs to prevent unintended access.
 
 ## **What I Learned**
 
