@@ -17,6 +17,20 @@ Learn how to configure and manage Linux file ownership, directory permissions, g
 
 ## **Skills Demonstrated**
 
+- Linux user and group administration
+- Departmental directory and resource management
+- File and directory ownership management
+- Recursive ownership modification
+- Numeric and symbolic permission configuration
+- Group-based access control
+- SetGID (SGID) configuration and group inheritance
+- Default permission management using umask
+- Access Control List (ACL) configuration and removal
+- Default ACL configuration and permission inheritance
+- Authorized and unauthorized access testing
+- Permission troubleshooting
+- Implementation of the principle of least privilege
+
 ## **Steps**
 
 
@@ -1058,8 +1072,30 @@ Default ACLs are useful in enterprise Linux environments because they allow admi
 
 ## **Challenges**
 
+- Newly created departmental files initially inherited the employee's primary group instead of the department group. I addressed this by configuring SetGID on both departmental directories and correcting the ownership of existing files.
+
+- Although SetGID successfully configured group ownership inheritance, restrictive umask values prevented employees within the same department from accessing newly created resources. I addressed this by configuring default ACLs to maintain consistent departmental permissions.
+
 - During ACL testing, I discovered that granting directory traversal permissions to `itsupport01` also allowed the user to read `accounting_shared.txt` due to its existing `664` permissions. This highlighted the importance of reviewing existing file permissions when configuring ACLs to prevent unintended access.
 
 ## **What I Learned**
 
+- How Linux evaluates file and directory permissions.
+- The difference between user ownership, group ownership, and access permissions.
+- How to implement department-based access restrictions.
+- How directory read, write, and execute permissions differ from file permissions.
+- How SetGID automates group ownership inheritance.
+- How umask affects newly created files and directories.
+- How ACLs provide granular permissions for individual users.
+- How default ACLs take precedence over umask during file and directory creation.
+- How to troubleshoot unintended access permissions.
+- The importance of testing authorized and unauthorized access.
+
 ## **Next Steps**
+
+- Managing software packages using APT.
+- Installing, updating, and removing software.
+- Managing Linux services using systemctl.
+- Starting, stopping, restarting, and enabling services.
+- Reviewing service status and system logs.
+- Troubleshooting service-related issues.
