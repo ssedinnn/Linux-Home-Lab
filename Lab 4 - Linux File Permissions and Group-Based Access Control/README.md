@@ -1016,6 +1016,46 @@ I use `getfacl` to verify that the individual user entries have been removed. Fi
 
 This demonstrates how ACLs provide more granular access control than standard Linux permissions, allowing administrators to grant and revoke individual user permissions without modifying existing group memberships. It also demonstrates the importance of reviewing existing file permissions when granting directory traversal access.
 
+### *Step 8 - Configuring Default Access Control Lists (ACLs)*
+
+![Configuring Default ACLs](img/Configuring_Default_ACLs.png)
+
+![Testing Default ACL Inheritance](img/Testing_Default_ACL_Inheritance.png)
+
+![Testing Department Collaboration](img/Testing_Department_Collaboration.png)
+
+![Testing Unauthorized Access](img/Testing_Unauthorized_ACL_Access.png)
+
+![Verifying Default ACL Configuration](img/Verifying_Default_ACL_Configuration.png)
+
+While logged in as `labadmin`, I first use the `getfacl` command to review the existing permissions of the `/srv/accounting` and `/srv/itsupport` directories. I then configure default ACLs for both departmental directories using the following commands:
+
+- `sudo setfacl -d -m u::rwx,g::rwx,o::--- /srv/accounting`
+- `sudo setfacl -d -m u::rwx,g::rwx,o::--- /srv/itsupport`
+
+The `-d` option is used to configure default ACLs, which allow newly created files and directories to inherit permissions from their parent directory. The configuration grants permissions to the owner and owning group while restricting access to other users. I then use `getfacl` to verify that the default ACL entries were successfully applied to both directories.
+
+Next, I switch to the `accounting01` user account, verify the current user and group memberships, and navigate to `/srv/accounting`. I temporarily change the umask value to `0077`, which would normally restrict newly created files and directories to the owner.
+
+I then create a file named `acl_test.txt` and a directory named `acl_reports`. After adding sample text to the file, I use `ls -l` and `getfacl` to verify their permissions and ownership.
+
+Despite the restrictive umask value, the newly created resources inherit permissions from the parent directory's default ACL:
+
+- `acl_test.txt` receives read and write permissions for the owner and owning group (`660`).
+- `acl_reports` receives read, write, and execute permissions for the owner and owning group, along with the inherited SGID bit (`2770`).
+
+Both resources also inherit the `accounting` group ownership due to the SGID configuration established in Step 5. The newly created directory additionally inherits the default ACL, allowing future resources created within it to inherit the same permission configuration.
+
+I then switch to the `accounting02` user account to test collaboration between department members. I successfully read the contents of `acl_test.txt` and append additional text to the file. I also navigate into the `acl_reports` directory and create a new file named `review.txt`.
+
+Using `ls -l` and `getfacl`, I verify that `review.txt` inherits the appropriate group ownership and permissions, demonstrating that permission inheritance continues within newly created subdirectories.
+
+Next, I switch to the `itsupport01` user account to test unauthorized access. I attempt to read `acl_test.txt` and navigate into the `acl_reports` directory. Both attempts return a `Permission denied` message, confirming that the IT Support user remains restricted from accessing these Accounting resources.
+
+Finally, I return to the `labadmin` account and use `getfacl` to verify the final ACL configurations of both departmental directories and the newly created Accounting resources.
+
+Default ACLs are useful in enterprise Linux environments because they allow administrators to automate permission inheritance, maintain consistent departmental access, and reduce the need to manually configure permissions whenever new files and directories are created. When combined with SGID, default ACLs help maintain group ownership and access permissions while supporting secure collaboration between authorized department members.
+
 ## **Challenges**
 
 - During ACL testing, I discovered that granting directory traversal permissions to `itsupport01` also allowed the user to read `accounting_shared.txt` due to its existing `664` permissions. This highlighted the importance of reviewing existing file permissions when configuring ACLs to prevent unintended access.
