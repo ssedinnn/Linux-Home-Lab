@@ -839,6 +839,131 @@ The output confirmed that both departmental directories retained their SetGID pe
 This step helped me understand how SetGID simplifies group ownership management in shared Linux environments. Instead of manually assigning group ownership every time an employee creates a file or directory, SetGID automatically assigns the appropriate departmental group. Combined with appropriate file permissions, this allows employees within the same department to collaborate on shared resources while maintaining departmental access restrictions.
 
 I also learned that SetGID controls group ownership inheritance rather than default read, write, and execute permissions. These permissions must still be managed separately.
+
+### *Step 6 - Configuring Default Permissions Using Umask*
+
+![Checking Current Umask](img/Checking_Current_Umask.png)
+
+![Testing Restrictive Umask](img/Testing_Restrictive_Umask.png)
+
+![Configuring Departmental Umask](img/Configuring_Departmental_Umask.png)
+
+![Testing Umask Permissions](img/Testing_Umask_Permissions.png)
+
+After configuring SetGID in the previous step, I wanted to examine how Linux assigns default permissions to newly created files and directories. Although SetGID ensures that new resources inherit the appropriate departmental group, it does not determine what permissions that group receives.
+
+First, I examined the current umask of my `labadmin` account using the following commands:
+
+```bash
+umask
+umask -S
+```
+
+- **`umask`** – Displays the current permission mask, which determines which permissions are removed when new files and directories are created.
+- **`umask -S`** – Displays the permissions allowed by the current umask in symbolic format.
+
+I initially entered `umask -s`, which returned an invalid option error because Linux command options are case-sensitive. I corrected the command by using an uppercase `-S`.
+
+Next, I switched to the `accounting01` account and examined its current umask:
+
+```bash
+su - accounting01
+whoami
+umask
+umask -S
+```
+
+Both accounts had a default umask of `0002`, which typically results in permissions of `664` for newly created files and `775` for newly created directories.
+
+Linux normally uses `666` as the starting permissions for regular files and `777` for directories when using commands such as `touch` and `mkdir`. The umask removes permissions from these starting values.
+
+To examine how a more restrictive umask affects newly created resources, I navigated to the Accounting directory and ran the following commands:
+
+```bash
+cd /srv/accounting
+umask 0077
+umask
+touch private_test.txt
+mkdir private_folder
+ls -l
+```
+
+- **`umask 0077`** – Configures the current shell session to remove all default permissions for the group and others, allowing only the owner to access newly created resources through their standard permission bits.
+
+The newly created resources displayed the following permissions:
+
+- `private_test.txt` – `-rw-------`
+- `private_folder` – `drwx--S---`
+
+Although both resources inherited the `accounting` group through SetGID, the group did not receive any read, write, or execute permissions.
+
+The uppercase `S` displayed in the directory permissions indicates that SetGID is enabled, but the group does not have execute permission.
+
+Next, I configured a different umask that would allow departmental employees to collaborate while removing permissions for users outside the department:
+
+```bash
+umask 0007
+umask
+umask -S
+touch department_test.txt
+mkdir department_folder
+ls -l
+```
+
+- **`umask 0007`** – Allows the owner and group to receive their normal default permissions while removing all permissions for others.
+
+The newly created resources displayed the following permissions:
+
+- `department_test.txt` – `-rw-rw----`
+- `department_folder` – `drwxrws---`
+
+Both resources inherited the `accounting` group, while their permissions allowed the owner and departmental group to access and modify them.
+
+I then added sample content to the newly created file:
+
+```bash
+echo "Shared Accounting Department Information" > department_test.txt
+cat department_test.txt
+```
+
+To verify that the permissions were functioning correctly, I returned to my administrator account and switched to the `accounting02` account:
+
+```bash
+exit
+su - accounting02
+whoami
+groups
+cd /srv/accounting
+```
+
+I first attempted to access the resources created using the restrictive umask of `0077`:
+
+```bash
+cat private_test.txt
+cd private_folder
+```
+
+Both commands returned a `Permission denied` error. This confirmed that belonging to the same departmental group does not automatically grant access when the group has not been assigned the necessary permissions.
+
+Next, I attempted to access and modify the resources created using the umask of `0007`:
+
+```bash
+cat department_test.txt
+echo "Information reviewed by accounting02" >> department_test.txt
+cat department_test.txt
+cd department_folder
+touch review.txt
+ls -l
+```
+
+The `accounting02` user successfully read and modified the shared file, accessed the shared directory, and created a new file named `review.txt`.
+
+The newly created `review.txt` file also inherited the `accounting` group, confirming that SetGID was inherited by the newly created subdirectory. However, the file received permissions of `664`, demonstrating that the umask configured in the `accounting01` session did not carry over to the `accounting02` session.
+
+This step helped me understand the difference between group ownership inheritance and default permissions. By combining SetGID with an appropriate umask, administrators can simplify departmental collaboration while limiting unnecessary access to newly created resources.
+
+The umask changes made during this step were temporary and applied only to the current shell session and its child processes. They did not permanently modify user account settings or change the permissions of existing resources.
+
 ## **Challenges**
 
 ## **What I Learned**
