@@ -1018,7 +1018,7 @@ This demonstrates how ACLs provide more granular access control than standard Li
 
 ### *Step 8 - Configuring Default Access Control Lists (ACLs)*
 
-![Configuring Default ACLs](img/Configuring_Default_ACLs.png)
+![Configuring Default ACLs](img/Configuring_Default_ACLS.png)
 
 ![Testing Default ACL Inheritance](img/Testing_Default_ACL_Inheritance.png)
 
