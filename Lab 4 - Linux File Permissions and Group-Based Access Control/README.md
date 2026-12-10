@@ -964,6 +964,57 @@ This step helped me understand the difference between group ownership inheritanc
 
 The umask changes made during this step were temporary and applied only to the current shell session and its child processes. They did not permanently modify user account settings or change the permissions of existing resources.
 
+### *Step 7 - Configuring Access Control Lists (ACLs)*
+
+![Installing ACL and Checking Permissions](img/Installing_ACL.png)
+
+![Testing Access Before ACL Configuration](img/Before_ACL_Configuration.png)
+
+![Configuring User ACL Permissions](img/Configuring_ACL.png)
+
+![Testing User ACL Permissions](img/Testing_ACL_Permissions.png)
+
+![Testing Unauthorized User Access](img/Testing_Unauthorized_ACL_Access.png)
+
+![Removing ACL Permissions](img/Removing_ACL_Permissions.png)
+
+![Verifying ACL Removal](img/Verifying_ACL_Removal.png)
+
+In this step, I configure Access Control Lists (ACLs) to grant an individual IT Support user temporary read-only access to an Accounting department file without modifying their existing group memberships or the ownership of the file.
+
+I first install the ACL package using `sudo apt install acl`. Once installed, I use `sudo getfacl /srv/accounting` and `sudo getfacl /srv/accounting/financial_report.txt` to review the existing permissions of the Accounting directory and its financial report.
+
+The `getfacl` command displays the Access Control List of a file or directory, including its ownership, standard permissions, and any additional ACL entries.
+
+I then switch to the `itsupport01` user account and verify the current user and group memberships using `whoami` and `groups`. I attempt to read the Accounting department's `financial_report.txt` file and receive a **Permission denied** message, confirming that the user does not initially have access.
+
+After returning to the `labadmin` account, I configure individual ACL permissions using the following commands:
+
+- `sudo setfacl -m u:itsupport01:--x /srv/accounting`
+- `sudo setfacl -m u:itsupport01:r-- /srv/accounting/financial_report.txt`
+
+The `setfacl` command is used to configure Access Control Lists. The `-m` option modifies an ACL entry, while `u:itsupport01` specifies the individual user receiving the permissions.
+
+The `--x` permission allows the user to traverse the Accounting directory without being able to list its contents, while `r--` grants read-only access to the financial report.
+
+I then use `getfacl` again to verify that the additional ACL entries have been successfully applied.
+
+Next, I switch back to the `itsupport01` account and attempt to read the financial report. This time, the user successfully reads the file. However, attempting to modify the file or list the contents of the Accounting directory results in a **Permission denied** message.
+
+During testing, I also discover that the user can read `accounting_shared.txt` by specifying its full path. This occurs because the file's existing permissions allow other users to read it, and the newly configured directory traversal permission allows the user to reach the file.
+
+I then switch to the `itsupport02` account and attempt to read the financial report. The user receives a **Permission denied** message, confirming that the additional ACL permissions were granted specifically to `itsupport01` rather than the entire IT Support group.
+
+After completing the access tests, I return to the `labadmin` account and remove the temporary ACL entries using the following commands:
+
+- `sudo setfacl -x u:itsupport01 /srv/accounting/financial_report.txt`
+- `sudo setfacl -x u:itsupport01 /srv/accounting`
+
+The `-x` option removes a specified ACL entry from a file or directory.
+
+I use `getfacl` to verify that the individual user entries have been removed. Finally, I switch back to the `itsupport01` account and attempt to read the financial report once more. The user receives a **Permission denied** message, confirming that the temporary access has been successfully revoked.
+
+This demonstrates how ACLs provide more granular access control than standard Linux permissions, allowing administrators to grant and revoke individual user permissions without modifying existing group memberships. It also demonstrates the importance of reviewing existing file permissions when granting directory traversal access.
 ## **Challenges**
 
 ## **What I Learned**
