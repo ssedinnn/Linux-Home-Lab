@@ -8,9 +8,9 @@ This repository documents my continued development of practical Linux administra
 
 I built this Linux home lab to gain hands-on experience with Linux operating systems and administrative tasks commonly encountered in IT support and system administration environments.
 
-Using Ubuntu Server and Oracle VirtualBox, I have started building a Linux environment to practice server installation, system configuration, command-line administration, file management, user and group administration, networking, and troubleshooting.
+Using Ubuntu Server and Oracle VirtualBox, I have built a Linux environment to practice server installation, system configuration, command-line administration, file management, user and group administration, advanced file permissions, group-based access control, networking, and troubleshooting.
 
-As I continue expanding this environment, I plan to explore advanced Linux permissions, group-based access control, SSH remote access, system services, Bash scripting, and automation.
+As I continue expanding this environment, I plan to explore Linux package management, system services, SSH remote access, system logs, Bash scripting, and automation.
 
 Each lab includes step-by-step documentation, screenshots, challenges encountered, troubleshooting performed, and key concepts learned.
 
@@ -23,9 +23,10 @@ Each lab includes step-by-step documentation, screenshots, challenges encountere
 - **Network Configuration:** NAT (Network Address Translation)
 - **Remote Administration:** OpenSSH Server
 - **Command-Line & Administration Tools:** Linux Terminal, Bash, APT, `sudo`, `hostname`, `ip`, `ping`
-- **File & Permission Management:** `chmod`, `chown`, `ls`
+- **File & Permission Management:** `chmod`, `chown`, `chgrp`, `ls`, `umask`
 - **User & Group Management:** `adduser`, `deluser`, `usermod`, `groupadd`, `gpasswd`, `id`, `groups`, `getent`
 - **Password & Account Security:** `passwd`, `chage`
+- **Advanced Access Control:** SetGID (SGID), `getfacl`, `setfacl`, Default ACLs
 
 ## Skills Demonstrated
 
@@ -52,7 +53,7 @@ Each lab includes step-by-step documentation, screenshots, challenges encountere
 - File Content Viewing & Inspection
 - File Ownership & Permission Fundamentals
 - Linux File Permission Management with `chmod`
-- File Ownership Management with `chown`
+- File & Group Ownership Management with `chown` and `chgrp`
 - Linux User Account Creation & Management
 - Linux User Account Modification & Deletion
 - Linux Password Management & Resets
@@ -65,7 +66,16 @@ Each lab includes step-by-step documentation, screenshots, challenges encountere
 - Administrative Privilege Assignment & Removal
 - Linux Account Password Locking & Unlocking
 - User Authentication & Access Verification
-- Basic Linux Security & Access Control
+- Departmental Shared Directory Configuration
+- Group-Based Access Control
+- Numeric & Symbolic Permission Configuration
+- SetGID Configuration & Group Ownership Inheritance
+- Default Permission Management with `umask`
+- Access Control List (ACL) Configuration & Removal
+- Default ACL Configuration & Permission Inheritance
+- Authorized & Unauthorized Access Testing
+- Linux Permission & Access Troubleshooting
+- Implementation of the Principle of Least Privilege
 - Virtual Machine Snapshot Management
 - Technical Documentation
 
@@ -98,6 +108,17 @@ Each lab includes step-by-step documentation, screenshots, challenges encountere
 - Granted and removed administrative privileges through the `sudo` group, verifying authorized and unauthorized access to administrative commands.
 - Validated user account configurations, group memberships, password status, and administrative privileges to ensure security changes were applied successfully.
 
+### Lab 04 – Linux File Permissions and Group-Based Access Control
+
+- Built a simulated business environment consisting of two departments, Accounting and IT Support, with four employee accounts, departmental groups, and shared directories.
+- Configured file and directory ownership using `chown` and `chgrp`, and implemented group-based access restrictions using numeric and symbolic permissions with `chmod`.
+- Tested authorized and unauthorized access across all four employee accounts, verifying departmental access restrictions and collaboration between members of the same group.
+- Configured SetGID on departmental directories to automate group ownership inheritance for newly created files and subdirectories.
+- Examined and modified default file and directory permissions using `umask`, testing how different permission masks affect departmental collaboration.
+- Configured and removed individual Access Control List (ACL) entries using `getfacl` and `setfacl` to grant temporary read-only access without modifying existing group memberships.
+- Investigated unintended file access caused by the interaction between directory traversal permissions and existing file permissions, demonstrating the importance of reviewing permissions when configuring ACLs.
+- Configured default ACLs to automate permission inheritance for newly created departmental resources, verifying group collaboration and unauthorized access restrictions.
+
 ## Repository Goals
 
 The purpose of this repository is to:
@@ -106,10 +127,12 @@ The purpose of this repository is to:
 - Develop confidence using the Linux command-line interface.
 - Practice Linux user and group administration.
 - Learn Linux file management, permissions, and access control.
+- Implement secure group-based access management.
 - Develop Linux networking and troubleshooting skills.
 - Gain experience configuring and managing Linux services.
 - Learn Bash scripting and automation.
 - Practice secure remote administration using SSH.
+- Develop independent research and technical problem-solving skills.
 - Improve technical documentation and troubleshooting skills.
 - Apply Linux administration concepts in a practical lab environment.
 - Build a technical portfolio demonstrating continued learning and hands-on experience.
@@ -118,14 +141,11 @@ The purpose of this repository is to:
 
 I plan to continue expanding the environment with projects focused on:
 
-- Advanced Linux File Ownership & Permissions
-- Group-Based Access Control & Shared Directories
-- Linux Access Control Lists (ACLs)
-- Linux Package Management
+- Linux Package & Service Management
+- Linux Process Management
+- Linux System Logs & Troubleshooting
 - Linux Networking & Troubleshooting
 - SSH Remote Administration
-- Linux Services & Process Management
-- Linux System Logs & Troubleshooting
 - Bash Scripting & Automation
 - Linux Firewall Configuration
 - Linux Web Server Deployment
