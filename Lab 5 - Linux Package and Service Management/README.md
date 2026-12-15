@@ -25,13 +25,13 @@ Unlike previous labs, this lab focuses on independent research and scenario-base
 
 ![Listing Installed Packages](img/Listing_Installed_Packages.png)
 
-![Counting Installed Packages](img/Counting_Installed_Packages.webp)
+![Counting Installed Packages](img/Counting_Installed_Packages.png)
 
-![Verifying ACL Package](img/Verifying_ACL_Package.webp)
+![Verifying ACL Package](img/Verifying_ACL_Package.png)
 
-![Verifying OpenSSH Packages](img/Verifying_OpenSSH_Packages.webp)
+![Verifying OpenSSH Packages](img/Verifying_OpenSSH_Packages.png)
 
-![Checking Apache Installation](img/Checking_Apache_Installation.webp)
+![Checking Apache Installation](img/Checking_Apache_Installation.png)
 
 In the Ubuntu Server VM, I conduct a software inventory audit to identify currently installed software packages and verify the installation status of specific packages before performing server maintenance.
 
