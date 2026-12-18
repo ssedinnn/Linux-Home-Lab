@@ -111,11 +111,11 @@ Conducting software inventory audits allows IT administrators to identify instal
 
 I begin by running `sudo apt update` to refresh the local package index using the configured Ubuntu repositories. This retrieves the latest information about available packages and updates without installing or upgrading any software.
 
-![Listing Upgradable Packages](img/Listing_Upgradable_Packages.png)
+![Listing Upgradable Packages](img/Listing_Upgradeable_Packages.png)
 
 I then run `apt list --upgradable` to display the installed packages that have newer versions available. This allows me to review available updates before performing system maintenance.
 
-![Counting Upgradable Packages](img/Counting_Upgradable_Packages.png)
+![Counting Upgradable Packages](img/Counting_Upgradeable_Packages.png)
 
 To determine the total number of packages available for an upgrade, I run `apt list --upgradable 2>/dev/null | grep -vc '^Listing\.\.\.'`.
 
