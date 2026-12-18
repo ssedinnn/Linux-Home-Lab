@@ -105,8 +105,80 @@ Through independent research and command-line investigation, I successfully comp
 
 Conducting software inventory audits allows IT administrators to identify installed software, verify package versions, prepare for system maintenance, and maintain accurate records of server configurations.
 
+### *Step 2 - Performing System Updates and Upgrades*
+
+![Updating Package Lists](img/Updating_Package_Lists.png)
+
+I begin by running `sudo apt update` to refresh the local package index using the configured Ubuntu repositories. This retrieves the latest information about available packages and updates without installing or upgrading any software.
+
+![Listing Upgradable Packages](img/Listing_Upgradable_Packages.png)
+
+I then run `apt list --upgradable` to display the installed packages that have newer versions available. This allows me to review available updates before performing system maintenance.
+
+![Counting Upgradable Packages](img/Counting_Upgradable_Packages.png)
+
+To determine the total number of packages available for an upgrade, I run `apt list --upgradable 2>/dev/null | grep -vc '^Listing\.\.\.'`.
+
+- `2>/dev/null` - Redirects standard error output to `/dev/null`, preventing warnings from appearing in the terminal.
+- `grep -v` - Excludes lines matching the specified pattern.
+- `grep -c` - Counts the matching lines.
+- `^Listing\.\.\.` - Matches the package listing header at the beginning of a line so it can be excluded from the count.
+
+The output returns 138, indicating that 138 package upgrades are initially available.
+
+![Upgrading System Packages](img/Upgrading_System_Packages.png)
+
+I run `sudo apt upgrade` to download and install available upgrades for the system.
+
+During this process, I encounter a package manager lock caused by Ubuntu's automatic update process. I investigate the issue and wait for the background process to finish before proceeding with the manual upgrade. This issue is explained further in the Challenges section.
+
+After completing the upgrade, the system reports that a newer Linux kernel has been installed.
+
+- Current running kernel: `7.0.0-42-generic`
+- Newly installed kernel: `7.0.0-48-generic`
+
+The system requires a reboot to begin using the newly installed kernel.
+
+![Verifying Package Upgrades](img/Verifying_Package_Upgrades.png)
+
+I run `apt list --upgradable` again to verify that no package upgrades remain available. The command returns no packages, confirming that the available upgrades have been installed.
+
+![Checking Reboot Requirement](img/Checking_Reboot_Requirement.png)
+
+Finally, I run `cat /var/run/reboot-required` to determine whether the system requires a restart.
+
+The output displays `*** System restart required ***`, confirming that a reboot is necessary for the installed updates to take full effect.
+
+Regular system updates are an important responsibility for IT administrators because they help maintain system security, stability, and reliability.
+
 ## **Challenges**
 
+### *Package Manager Lock Conflict*
+
+![Investigating Package Manager Lock](img/Investigating_Package_Manager_Lock.png)
+
+While attempting to upgrade the system using `sudo apt upgrade`, I encounter a package manager lock on `/var/lib/dpkg/lock-frontend`.
+
+The error indicates that process ID 1638, associated with `unattended-upgrade`, is preventing the manual upgrade from proceeding.
+
+I investigate the issue using the following commands:
+
+- `ps -p 1638 -o pid,etime,%cpu,cmd` - Displays the process ID, elapsed running time, CPU usage, and command associated with the process.
+- `sudo tail -n 20 /var/log/unattended-upgrades/unattended-upgrades.log` - Displays the last 20 lines of the automatic update log.
+
+By reviewing the logs, I identify previous package download failures involving HTTP 404 errors, as well as a newer automatic upgrade operation that is currently processing packages.
+
+I also notice that the number of available package upgrades decreases from 138 to 64 while the background process is running.
+
+![Verifying Process Completion](img/Verifying_Process_Completion.png)
+
+I monitor the package installation logs and allow the automatic update process to finish rather than forcefully terminating it or removing the lock file.
+
+Once the process appears to have completed, I run `ps -p 1638` to verify that the process is no longer running. The command returns only the column headers, confirming that the process has ended.
+
+I then proceed with the manual system upgrade and successfully install the remaining available updates.
+
+This challenge teaches me how to investigate package manager conflicts, identify background processes, interpret system logs, and safely resolve issues without interrupting active package installations.
 ## **What I Learned**
 
 ## **Next Steps**
